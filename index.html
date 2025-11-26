@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trial Guard - Subscription Killer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Light Mode Variables */
+            --bg-color: #F3F5F9;
+            --card-bg: #FFFFFF;
+            --text-primary: #1A1D23;
+            --text-secondary: #8E929D;
+            --accent-color: #FF5A5F;
+            --accent-hover: #E0484D;
+            --blue-accent: #5E81AC;
+            --border-color: #E6E8EC;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.06);
+            --font-main: 'Outfit', sans-serif;
+            --bar-bg: #EFF1F5;
+            --bar-fill: #2B2F3A;
+            --success-green: #2ecc71;
+            --warning-orange: #f39c12;
+            --danger-red: #e74c3c;
+        }
+
+        body.dark-mode {
+            /* Dark Mode Variables */
+            --bg-color: #121212;
+            --card-bg: #1E1E1E;
+            --text-primary: #FFFFFF;
+            --text-secondary: #A0A0A0;
+            --border-color: #333333;
+            --bar-bg: #333333;
+            --bar-fill: #FFFFFF;
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.2);
+            --shadow-md: 0 8px 24px rgba(0,0,0,0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header / Nav --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0 30px 0;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .logo i {
+            color: var(--accent-color);
+            font-size: 1.8rem;
+        }
+
+        .nav-links {
+            display: none;
+        }
+
+        @media(min-width: 768px) {
+            .nav-links {
+                display: flex;
+                gap: 30px;
+                color: var(--text-secondary);
+                font-weight: 500;
+            }
+            .nav-links span { cursor: pointer; }
+            .nav-links span.active { color: var(--text-primary); }
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 10px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* --- Main Grid Layout --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1.8fr 1.2fr;
+            }
+        }
+
+        /* --- Cards Generic --- */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 30px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .card-title h2 { font-size: 1.5rem; font-weight: 600; }
+        .card-title p { color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px; }
+
+        /* --- Left Column: Spend Tracker (Chart) --- */
+        .spend-tracker {
+            grid-column: 1 / -1;
+        }
+
+        @media(min-width: 1024px) { .spend-tracker { grid-column: 1 / 2; } }
+
+        .spend-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        @media(min-width: 768px) {
+            .spend-content { flex-direction: row; align-items: flex-end; }
+        }
+
+        .total-amount {
+            flex: 1;
+        }
+        .total-amount h1 { font-size: 3.5rem; font-weight: 700; margin-bottom: 10px; }
+        .total-amount .badge {
+            display: inline-block;
+            background: rgba(46, 204, 113, 0.15);
+            color: var(--success-green);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .chart-container {
+            flex: 2;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            height: 180px;
+            gap: 15px;
+        }
+
+        .bar-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .bar {
+            width: 100%;
+            background-color: var(--bar-bg);
+            border-radius: 50px;
+            position: relative;
+            height: 140px;
+            max-width: 20px;
+        }
+
+        .bar-fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--bar-bg);
+            border-radius: 50px;
+            transition: height 1s ease, background-color 0.3s ease;
+        }
+
+        .bar-wrapper.active .bar-fill {
+            background-color: var(--bar-fill);
+        }
+
+        .bar-wrapper.active .day-label {
+            color: var(--text-primary);
+            font-weight: 700;
+            background: var(--text-primary);
+            color: var(--card-bg);
+            width: 25px;
+            height: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .day-label {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* --- Bottom Left Grid (Trials & Add) --- */
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        @media(min-width: 768px) {
+            .bottom-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        /* Trial Mode Card */
+        .trial-card { min-height: 250px; }
+        .trial-card .trial-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--bg-color);
+            padding: 15px;
+            border-radius: 20px;
+            margin-bottom: 15px;
+            cursor: pointer;
+        }
+        .trial-item:hover { transform: translateY(-2px); }
+
+        .trial-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .trial-info h4 { font-size: 1rem; margin-bottom: 2px; }
+        .trial-info p { font-size: 0.8rem; color: var(--text-secondary); }
+
+        .timer-badge {
+            margin-left: auto;
+            background: #ffecfc;
+            color: #d63384;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+        .timer-badge.danger { background: #ffeaea; color: var(--accent-color); animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        /* Upgrade/Add Card */
+        .add-card {
+            background: linear-gradient(135deg, #e0eafc 0%, #cfdef3 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        body.dark-mode .add-card {
+            background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+        }
+
+        .add-card h3 { font-size: 1.4rem; margin-bottom: 10px; }
+        .add-card p { opacity: 0.8; margin-bottom: 20px; font-size: 0.9rem; }
+
+        .btn-primary {
+            background: var(--text-primary);
+            color: var(--card-bg);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-primary:hover { opacity: 0.9; }
+
+        /* --- Right Column: List & Stats --- */
+        .right-column {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Subscription List */
+        .search-bar {
+            background: var(--bg-color);
+            border: none;
+            padding: 15px 20px;
+            border-radius: 50px;
+            width: 100%;
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        .sub-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+        /* Custom Scrollbar */
+        .sub-list::-webkit-scrollbar { width: 5px; }
+        .sub-list::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 10px; }
+
+        .sub-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+        .sub-item:last-child { border-bottom: none; }
+        .sub-item:hover .btn-delete { opacity: 1; pointer-events: all; }
+
+        .sub-left { display: flex; gap: 15px; align-items: center; }
+
+        .sub-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .sub-details h4 { font-size: 1rem; font-weight: 600; }
+        .sub-details span { font-size: 0.85rem; color: var(--text-secondary); }
+
+        .tags { display: flex; gap: 8px; margin-top: 4px; }
+        .tag {
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: var(--bg-color);
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+        .tag.paid { background: var(--text-primary); color: var(--card-bg); }
+
+        .sub-right { text-align: right; }
+        .sub-price { display: block; font-weight: 600; font-size: 0.95rem; }
+        .sub-due { display: block; font-size: 0.8rem; color: var(--text-secondary); }
+
+        .btn-delete {
+            position: absolute;
+            right: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--danger-red);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0; /* Hidden by default */
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+
+        /* Stats/Currency Card */
+        .stats-card h3 { margin-bottom: 20px; }
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+        .stat-bar-container {
+            display: flex;
+            height: 60px;
+            gap: 4px;
+            margin-top: 15px;
+            align-items: flex-end;
+            position: relative;
+        }
+        .stat-bar {
+            flex: 1;
+            background: var(--border-color);
+            border-radius: 4px;
+            position: relative;
+        }
+        /* Specific Category Colors */
+        .bg-ent { background-color: #5E81AC; }
+        .bg-util { background-color: #FF5A5F; }
+        .bg-work { background-color: #f39c12; }
+        .bg-other { background-color: #8E929D; }
+
+        /* --- Footer --- */
+        footer {
+            text-align: center;
+            padding: 40px 0 20px 0;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            width: 100%;
+        }
+        footer strong { color: var(--text-primary); }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+        .modal {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 24px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: var(--shadow-md);
+        }
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; margin-bottom: 5px; font-size: 0.9rem; color: var(--text-secondary); }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-color);
+            color: var(--text-primary);
+            font-family: var(--font-main);
+            outline: none;
+        }
+        .form-group input:focus { border-color: var(--text-primary); }
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-cancel { background: transparent; color: var(--text-secondary); border: 1px solid var(--border-color); }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo">
+        <i class="fa-solid fa-shield-halved"></i>
+        TrialGuard
+    </div>
+    <div class="nav-links">
+        <span class="active">Dashboard</span>
+        <span>Subscriptions</span>
+        <span>Discover</span>
+        <span>Wallet</span>
+    </div>
+    <div class="header-actions">
+        <div class="theme-toggle" id="themeToggle">
+            <i class="fa-solid fa-moon"></i> <span>Dark</span>
+        </div>
+        <img src="https://ui-avatars.com/api/?name=Hariom+Sharnam&background=random" alt="Profile" style="width:40px; height:40px; border-radius:50%;">
+    </div>
+</header>
+
+<div class="dashboard-grid">
+
+    <div class="left-column">
+
+        <div class="card spend-tracker">
+            <div class="card-header">
+                <div class="card-title">
+                    <h2><i class="fa-solid fa-wallet" style="margin-right: 10px;"></i>Monthly Spend</h2>
+                    <p>Track changes in subscription costs over time.</p>
+                </div>
+            </div>
+
+            <div class="spend-content">
+                <div class="total-amount">
+                    <h1 id="totalSpend">₹0.00</h1>
+                    <span class="badge" id="spendBadge">Stable</span>
+                    <p style="margin-top:15px; color:var(--text-secondary); font-size: 0.9rem;">
+                        You have <strong style="color:var(--text-primary)" id="activeSubCount">0</strong> active subscriptions.
+                    </p>
+                </div>
+
+                <div class="chart-container" id="chartContainer">
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-grid">
+            <div class="card trial-card">
+                <div class="card-header" style="margin-bottom:15px;">
+                    <h3 style="font-size:1.1rem;">Active Free Trials</h3>
+                </div>
+                <div id="trialList">
+                </div>
+            </div>
+
+            <div class="card add-card">
+                <h3>Unlock Clarity</h3>
+                <p>Stop wasting money on forgotten apps. Add a new subscription to start tracking.</p>
+                <button class="btn-primary" onclick="openModal()">
+                    Add Subscription <i class="fa-solid fa-plus" style="background:rgba(255,255,255,0.2); padding:5px; border-radius:50%;"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-column">
+
+        <input type="text" class="search-bar" id="searchBar" placeholder="Search (e.g., Netflix)...">
+
+        <div class="card">
+            <div class="card-header">
+                <h3 style="font-size:1.2rem;">Upcoming Renewals</h3>
+            </div>
+
+            <div class="sub-list" id="subscriptionList">
+            </div>
+        </div>
+
+        <div class="card stats-card">
+            <div class="card-header" style="margin-bottom: 0;">
+                <h3 style="font-size:1.1rem;">Spending Breakdown</h3>
+            </div>
+
+            <div id="statsContainer" style="margin-top:20px;">
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<footer>
+    <p>a project by <strong>Hariom Sharnam</strong></p>
+</footer>
+
+<div class="modal-overlay" id="addModal">
+    <div class="modal">
+        <h2 style="margin-bottom:20px;">Add Subscription</h2>
+
+        <div class="form-group">
+            <label>Service Name</label>
+            <input type="text" id="subName" placeholder="e.g. Netflix">
+        </div>
+
+        <div class="form-group">
+            <label>Cost</label>
+            <div style="display:flex; gap:10px;">
+                <input type="number" id="subCost" placeholder="0.00">
+                <select id="subCurrency" style="width:80px;">
+                    <option value="₹">INR</option>
+                    <option value="$">USD</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Category</label>
+            <select id="subCategory">
+                <option value="Entertainment">Entertainment</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Work">Work/Tools</option>
+                <option value="Education">Education</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Next Bill Date</label>
+            <input type="date" id="subDate">
+        </div>
+
+        <div class="form-group">
+            <label>Type</label>
+            <select id="subType">
+                <option value="Monthly">Monthly</option>
+                <option value="Yearly">Yearly</option>
+                <option value="Trial">Free Trial</option>
+            </select>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-primary" style="flex:1; justify-content:center;" onclick="addSubscription()">Save</button>
+            <button class="btn-primary btn-cancel" style="flex:1; justify-content:center;" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- State Management ---
+    const defaultData = [
+        { id: 1, name: 'Webflow', cost: 1200, currency: '₹', category: 'Work', type: 'Monthly', icon: 'fa-brands fa-wix', color: '#4353FF', date: new Date(Date.now() + 86400000*2).toISOString() },
+        { id: 2, name: 'Netflix', cost: 649, currency: '₹', category: 'Entertainment', type: 'Monthly', icon: 'fa-solid fa-play', color: '#E50914', date: new Date(Date.now() + 86400000*5).toISOString() },
+        { id: 3, name: 'Spotify', cost: 119, currency: '₹', category: 'Entertainment', type: 'Monthly', icon: 'fa-brands fa-spotify', color: '#1DB954', date: new Date(Date.now() + 86400000*12).toISOString() },
+        { id: 4, name: 'Amazon Prime', cost: 1499, currency: '₹', category: 'Entertainment', type: 'Trial', icon: 'fa-brands fa-amazon', color: '#FF9900', date: new Date(Date.now() + 86400000*3).toISOString() }
+    ];
+
+    let subscriptions = JSON.parse(localStorage.getItem('hariom_subscriptions')) || defaultData;
+    let isDarkMode = localStorage.getItem('hariom_theme') === 'dark';
+
+    // --- Helper Functions ---
+    function save() {
+        localStorage.setItem('hariom_subscriptions', JSON.stringify(subscriptions));
+        refreshApp();
+    }
+
+    function getDaysUntil(dateString) {
+        const today = new Date();
+        today.setHours(0,0,0,0);
+        const target = new Date(dateString);
+        target.setHours(0,0,0,0);
+        const diffTime = target - today;
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+        if (diffDays < 0) return "Overdue";
+        if (diffDays === 0) return "Today";
+        if (diffDays === 1) return "Tomorrow";
+        return diffDays + " days";
+    }
+
+    function getIcon(name) {
+        const n = name.toLowerCase();
+        if(n.includes('netflix') || n.includes('youtube')) return 'fa-solid fa-play';
+        if(n.includes('spotify') || n.includes('music')) return 'fa-brands fa-spotify';
+        if(n.includes('amazon') || n.includes('prime')) return 'fa-brands fa-amazon';
+        if(n.includes('adobe') || n.includes('figma')) return 'fa-solid fa-pen-nib';
+        if(n.includes('google') || n.includes('drive')) return 'fa-brands fa-google';
+        if(n.includes('chatgpt') || n.includes('ai')) return 'fa-solid fa-robot';
+        return 'fa-solid fa-cube'; // Default
+    }
+
+    // --- Core Logic ---
+
+    // 1. Theme Logic
+    const themeToggle = document.getElementById('themeToggle');
+    const body = document.body;
+    const icon = themeToggle.querySelector('i');
+    const text = themeToggle.querySelector('span');
+
+    function applyTheme() {
+        if (isDarkMode) {
+            body.classList.add('dark-mode');
+            icon.className = 'fa-solid fa-sun';
+            text.innerText = 'Light';
+        } else {
+            body.classList.remove('dark-mode');
+            icon.className = 'fa-solid fa-moon';
+            text.innerText = 'Dark';
+        }
+        localStorage.setItem('hariom_theme', isDarkMode ? 'dark' : 'light');
+    }
+
+    themeToggle.addEventListener('click', () => {
+        isDarkMode = !isDarkMode;
+        applyTheme();
+    });
+
+    // 2. Render Functions
+    function refreshApp() {
+        renderList();
+        renderStats();
+        renderChart();
+    }
+
+    function renderList() {
+        const listContainer = document.getElementById('subscriptionList');
+        const trialContainer = document.getElementById('trialList');
+        const searchTerm = document.getElementById('searchBar').value.toLowerCase();
+
+        listContainer.innerHTML = '';
+        trialContainer.innerHTML = '';
+
+        let totalMonthly = 0;
+        let activeCount = 0;
+
+        // Sort by date (soonest first)
+        const sortedSubs = [...subscriptions].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+        sortedSubs.forEach(sub => {
+            // Filter Search
+            if (!sub.name.toLowerCase().includes(searchTerm)) return;
+
+            // Calc Total
+            if(sub.type !== 'Trial') {
+                totalMonthly += sub.cost; // Assuming all INR for simplicity in sum
+                activeCount++;
+            }
+
+            const dueText = getDaysUntil(sub.date);
+            const isOverdue = dueText === 'Overdue' || dueText === 'Today';
+
+            // Trial Card
+            if(sub.type === 'Trial') {
+                const daysLeftNum = parseInt(dueText) || 0;
+                const isDanger = daysLeftNum <= 3 || dueText === 'Today';
+
+                const item = document.createElement('div');
+                item.className = 'trial-item';
+                item.innerHTML = `
+                        <div class="trial-icon" style="background-color: ${sub.color}">
+                            <i class="${sub.icon}"></i>
+                        </div>
+                        <div class="trial-info">
+                            <h4>${sub.name}</h4>
+                            <p>${sub.currency}${sub.cost} after trial</p>
+                        </div>
+                        <div class="timer-badge ${isDanger ? 'danger' : ''}">
+                            ${dueText.includes('day') ? dueText + ' Left' : dueText}
+                        </div>
+                        <button class="btn-delete" style="right: 10px; position: relative; opacity: 1;" onclick="deleteSub(${sub.id})">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    `;
+                trialContainer.appendChild(item);
+            }
+            // Regular List Item
+            else {
+                const item = document.createElement('div');
+                item.className = 'sub-item';
+                item.innerHTML = `
+                        <div class="sub-left">
+                            <div class="sub-icon" style="background-color: ${sub.color}">
+                                <i class="${sub.icon}"></i>
+                            </div>
+                            <div class="sub-details">
+                                <h4>${sub.name}</h4>
+                                <div class="tags">
+                                    <span class="tag paid">Paid</span>
+                                    <span class="tag">${sub.category}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sub-right">
+                            <span class="sub-price">${sub.currency}${sub.cost}</span>
+                            <span class="sub-due" style="${isOverdue ? 'color:var(--accent-color); font-weight:700;' : ''}">${dueText === 'Overdue' ? 'Overdue!' : 'Due: ' + dueText}</span>
+                        </div>
+                        <button class="btn-delete" onclick="deleteSub(${sub.id})">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    `;
+                listContainer.appendChild(item);
+            }
+        });
+
+        // Update Total Header
+        document.getElementById('totalSpend').innerText = `₹${totalMonthly.toLocaleString()}`;
+        document.getElementById('activeSubCount').innerText = activeCount;
+
+        // Empty States
+        if(trialContainer.innerHTML === '') trialContainer.innerHTML = '<div class="empty-state">No active trials running.</div>';
+        if(listContainer.innerHTML === '') listContainer.innerHTML = '<div class="empty-state">No subscriptions found.</div>';
+    }
+
+    function renderStats() {
+        const container = document.getElementById('statsContainer');
+        const categories = { 'Entertainment': 0, 'Utilities': 0, 'Work': 0, 'Other': 0 };
+        let total = 0;
+
+        subscriptions.forEach(sub => {
+            if(sub.type === 'Trial') return;
+            let cat = sub.category;
+            if(!categories[cat]) cat = 'Other';
+            categories[cat] += sub.cost;
+            total += sub.cost;
+        });
+
+        if(total === 0) {
+            container.innerHTML = '<div class="empty-state">Add paid subscriptions to see breakdown.</div>';
+            return;
+        }
+
+        // Generate HTML
+        let html = '';
+        let barsHtml = '';
+
+        // Map specific colors
+        const colors = { 'Entertainment': '#5E81AC', 'Utilities': '#FF5A5F', 'Work': '#f39c12', 'Other': '#8E929D' };
+
+        for (const [key, value] of Object.entries(categories)) {
+            if(value > 0) {
+                const pct = Math.round((value / total) * 100);
+                html += `
+                        <div class="stat-row">
+                            <span>${key}</span>
+                            <strong>${pct}%</strong>
+                        </div>
+                    `;
+                barsHtml += `<div class="stat-bar" style="width: ${pct}%; background-color: ${colors[key]}"></div>`;
+            }
+        }
+
+        container.innerHTML = html + `<div class="stat-bar-container" style="display:flex; height:15px; border-radius:10px; overflow:hidden; background:var(--bar-bg); align-items:stretch;">${barsHtml}</div>`;
+    }
+
+    function renderChart() {
+        const chartContainer = document.getElementById('chartContainer');
+        chartContainer.innerHTML = '';
+
+        const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+        const todayIndex = new Date().getDay();
+
+        // Generate last 7 days bars
+        for(let i = 0; i < 7; i++) {
+            // Calculate which day letter to show (rotating so today is highlighted or at end)
+            // Let's just do standard S M T W T F S and highlight Today
+
+            const isToday = i === todayIndex;
+            const wrapper = document.createElement('div');
+            wrapper.className = `bar-wrapper ${isToday ? 'active' : ''}`;
+
+            // Random height for aesthetics, but logic for "Active"
+            // In a real app, this would sum costs due on that specific day
+            let height = 30 + Math.random() * 40;
+            if(isToday) height = 80;
+
+            wrapper.innerHTML = `
+                    <div class="bar">
+                        <div class="bar-fill" style="height: ${height}%;"></div>
+                    </div>
+                    <span class="day-label">${days[i]}</span>
+                `;
+            chartContainer.appendChild(wrapper);
+        }
+    }
+
+    // 3. Actions
+    function addSubscription() {
+        const name = document.getElementById('subName').value;
+        const cost = parseFloat(document.getElementById('subCost').value);
+        const currency = document.getElementById('subCurrency').value;
+        const type = document.getElementById('subType').value;
+        const category = document.getElementById('subCategory').value;
+        const dateVal = document.getElementById('subDate').value;
+
+        if(name && cost && dateVal) {
+            subscriptions.unshift({
+                id: Date.now(),
+                name: name,
+                cost: cost,
+                currency: currency,
+                type: type,
+                category: category,
+                date: new Date(dateVal).toISOString(),
+                icon: getIcon(name),
+                color: '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0')
+            });
+            save();
+            closeModal();
+            // Reset form
+            document.getElementById('subName').value = '';
+            document.getElementById('subCost').value = '';
+        } else {
+            alert("Please fill in Name, Cost and Date");
+        }
+    }
+
+    function deleteSub(id) {
+        if(confirm('Delete this subscription?')) {
+            subscriptions = subscriptions.filter(sub => sub.id !== id);
+            save();
+        }
+    }
+
+    // Search Listener
+    document.getElementById('searchBar').addEventListener('input', renderList);
+
+    // Modal Logic
+    const modal = document.getElementById('addModal');
+    function openModal() {
+        // Set default date to today
+        document.getElementById('subDate').valueAsDate = new Date();
+        modal.style.display = 'flex';
+    }
+    function closeModal() { modal.style.display = 'none'; }
+
+    // Close modal on outside click
+    modal.addEventListener('click', (e) => {
+        if(e.target === modal) closeModal();
+    });
+
+    // Initialize
+    applyTheme();
+    refreshApp();
+
+</script>
+</body>
+</html>
